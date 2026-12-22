@@ -25,20 +25,20 @@ echo "[kata_valis] $SET N=$N W=$W PX=$PX start $(date)"
 echo "[kata_valis] VALIS $(date)"
 LM=$(for o in $OBS; do printf "lm_%s," $o; done | sed 's/,$//')
 if [ -f $B/valis_work/post_nonrigid.pickle ]; then   # 已配准过: 只补 landmark 图 (slide_dict 键 bug 修前没有产出)
-  $PYS -I run_sota_bench.py valis --bench $B --lm-dirs $LM --lm-only 2>&1 | grep -vE "^\s*$" | tail -4
+  $PYS -I scripts/run_sota_bench.py valis --bench $B --lm-dirs $LM --lm-only 2>&1 | grep -vE "^\s*$" | tail -4
 else
-  $PYS -I run_sota_bench.py valis --bench $B --lm-dirs $LM --rescue-rigid 2>&1 | grep -vE "^\s*$" | tail -6
+  $PYS -I scripts/run_sota_bench.py valis --bench $B --lm-dirs $LM --rescue-rigid 2>&1 | grep -vE "^\s*$" | tail -6
 fi
-$PY -I eval_sota_unified.py --name valis --stack-dir $B/valis_2048 --ref-export $D/export_2048 --out $B/eval_valis.json --workers $W --sagittal $B/valis_2048/sagittal_valis.png
+$PY -I scripts/eval_sota_unified.py --name valis --stack-dir $B/valis_2048 --ref-export $D/export_2048 --out $B/eval_valis.json --workers $W --sagittal $B/valis_2048/sagittal_valis.png
 echo "[kata_valis] itk-elastix chain (图像指标) $(date)"
-[ -d $B/elastix_e2e_2048 ] || $PYS -I run_sota_bench.py elastix_e2e --bench $B 2>&1 | tail -2
-$PY -I eval_sota_unified.py --name elastix_e2e --stack-dir $B/elastix_e2e_2048 --ref-export $D/export_2048 --out $B/eval_elastix_e2e.json --workers $W --sagittal $B/elastix_e2e_2048/sagittal_elastix.png
+[ -d $B/elastix_e2e_2048 ] || $PYS -I scripts/run_sota_bench.py elastix_e2e --bench $B 2>&1 | tail -2
+$PY -I scripts/eval_sota_unified.py --name elastix_e2e --stack-dir $B/elastix_e2e_2048 --ref-export $D/export_2048 --out $B/eval_elastix_e2e.json --workers $W --sagittal $B/elastix_e2e_2048/sagittal_elastix.png
 echo "[kata_valis] landmark 评测 (VALIS) $(date)"
 lm_eval() {  # $1 = json 名, $2 = 集合 a 目录, $3 = 集合 b 目录 (前列腺; 肝留空)
   if [ "$SET" = prostate ]; then
-    $PY -I benchmark/kartasalo_eval.py tre_gray --landmarks $2 --landmarks-b $3 --n $N --pixel-size-um $PX --out $B/eval_lm_$1_obs$obs.json | head -3
+    $PY -I scripts/kartasalo_eval.py tre_gray --landmarks $2 --landmarks-b $3 --n $N --pixel-size-um $PX --out $B/eval_lm_$1_obs$obs.json | head -3
   else
-    $PY -I benchmark/kartasalo_eval.py atre_gray --landmarks $2 --n $N --pixel-size-um $PX --out $B/eval_lm_$1_obs$obs.json | head -2
+    $PY -I scripts/kartasalo_eval.py atre_gray --landmarks $2 --n $N --pixel-size-um $PX --out $B/eval_lm_$1_obs$obs.json | head -2
   fi
 }
 for obs in $OBS_REAL; do

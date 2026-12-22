@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
 """镜像检验的自检: 把一片人为镜像后, flip_test 应判 H1 (翻转) 胜, 且 NCC 接近原对的 H0.
-用法: python -I tests/test_flip_sanity.py <data_dir> <i> <j>"""
+用法: python scripts/test_flip_sanity.py <data_dir> <i> <j>"""
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 
 import numpy as np

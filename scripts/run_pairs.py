@@ -2,10 +2,10 @@
 """
 批量相邻片对配准驱动 (本地/服务器通用).
 用法:
-  批量(调度器): python -I run_pairs.py --data <dir> --start 1 --end 703 \
+  批量(调度器): python scripts/run_pairs.py --data <dir> --start 1 --end 703 \
                     [--workers 20] [--timeout 900] [--retries 1] \
                     [--python-cmd "/path/to/python"]
-  单对(子进程): python -I run_pairs.py --single --data <dir> --i 20
+  单对(子进程): python scripts/run_pairs.py --single --data <dir> --i 20
 数据目录约定: sec_XXXX_gray.png, sec_XXXX_tissue.png, sec_XXXX_hole.png
 输出: <data>/<pairs-subdir>/pair_XXXX_YYYY.npz  (空白片自动跨接 i→i+2; --pairs-subdir 默认 pairs)
 

@@ -1,0 +1,5 @@
+{
+  "source": "Kartasalo et al. 2018, Bioinformatics 34(17):3013-3021, mouse liver sections 20-31 (public benchmark), downsampled to 1536 px",
+  "mpp": 6.3646,
+  "landmarks": "lm_1/ = laser holes of annotator 1 as gray-coded discs (levels 35/60/85/110)"
+}

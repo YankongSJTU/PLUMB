@@ -5,7 +5,7 @@
 本脚本顺序解析内层的 local file header, 凡是数据完整落在残包内的条目就解压写出; 遇到第一个不完整的条目停止.
 
 用法:
-  python -I benchmark/zip_partial_extract.py <partial.zip> <outdir> [--prefix Data_to_IDA/liver/] [--list-only] [--verify-crc]
+  python scripts/zip_partial_extract.py <partial.zip> <outdir> [--prefix Data_to_IDA/liver/] [--list-only] [--verify-crc]
 """
 import argparse
 import struct

@@ -15,8 +15,8 @@ to 1536 px (longest side) with the tissue and hole masks; see the original publi
 | `lm_1/sec_XXXX_tissue.png` | the same tissue mask (so that the landmark image is placed exactly like the section) |
 
 The landmark images are processed by the pipeline together with the sections (same sampling grid) and the
-discs are recovered by gray level in the output; `benchmark/kartasalo_eval.py atre_gray` then reports the
+discs are recovered by gray level in the output; `scripts/kartasalo_eval.py atre_gray` then reports the
 in-plane distance of each hole to its own straight line through the stack. On the 2048-px export canvas one
 pixel is 4.7734 µm.
 
-Run from the repository root: `bash demo/run_demo.sh 8`.
+Run from the repository root: `bash run.sh` (or `bash demo/run_demo.sh 8`).

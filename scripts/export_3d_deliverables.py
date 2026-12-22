@@ -12,7 +12,7 @@
   7) README_3D.txt             — 坐标系约定与各软件一键打开指南
 
 用法:
-  python -X utf8 -I export_3d_deliverables.py --dataset pancreas \
+  python -X utf8 scripts/export_3d_deliverables.py --dataset pancreas \
       --rgb-dir runs/pancreas/export_hr_vsal_4096_rgb \
       --tracks runs/vessel_eval/pancreas_vsal/tracks_hr_vsal.json \
       --out deliverables/pancreas --size 1024 --workers 4

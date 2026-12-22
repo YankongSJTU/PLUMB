@@ -17,7 +17,7 @@ brainA 高分辨率重抽 v2: 从 .vsi/.ets 原始数据抽取 (v1 用缩略图,
   4. blob ↔ 切面: 面积归一后粗对齐 IoU 矩阵 → 一对一贪心分配 (阈值 0.5)
   5. 输出 plan.csv (slide, stack, thumb_iou, resid_min, ets, sec)
 抽取阶段: 读代表 stack 全分辨率 → 裁组织 bbox+pad → sec_XXXX_{gray,tissue,hole}.png
-用法: python -I extract_brainA_v2.py plan [start end] | extract [N]
+用法: python scripts/extract_brainA_v2.py plan [start end] | extract [N]
 """
 import sys
 import csv
@@ -28,7 +28,7 @@ from multiprocessing import Pool
 import numpy as np
 import cv2
 
-sys.path.insert(0, r"E:\连续切片")
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from vreg.imio import imread, imwrite
 from vreg.ets import read_ets
 from vreg.coarse import coarse_affine, coarse_pair, match_blobs

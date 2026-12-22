@@ -14,7 +14,7 @@ brainB 的真实结构 (2026-12-11 凌晨查明, 见 diag_brainB_shape.py / diag
   - 细长小脑块暂不进序列 (另存清单 plan_long.csv).
   - 输出: runs/brainB/sections_v3/sec_XXXX_{gray,tissue,hole}.png (裁组织 bbox+pad; 来自 sections/ 的 5120 抽取)
           + plan.csv (sec, slide, old_sec, stack, w, h, order_src, in_slide, old_tissue_pct, area_px)
-用法: python -I extract_brainB_v3.py select | extract
+用法: python scripts/extract_brainB_v3.py select | extract
 """
 import sys
 import csv

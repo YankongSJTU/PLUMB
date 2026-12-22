@@ -11,7 +11,7 @@
   - SVF + 弯曲能 + Jacobian 惩罚保证 0% 折叠; Masked LNCC 抗染色深浅不均与扫描条纹.
 
 用法 (A800 集群 gpu 分区):
-  python -I run_refine_gpu.py --data brainA --start 170 --end 222 --init grids --passes 2 --out-subdir stack_hr_gpu
+  python scripts/run_refine_gpu.py --data brainA --start 170 --end 222 --init grids --passes 2 --out-subdir stack_hr_gpu
 产物:
   <data>/<out-subdir>/{stats.json, meta.json, grids/grid_XXXX.npz (1536 精确约定, 直供 export_stack.py),
                        qc_zoom_pairs.png, qc_sagittal_compare.png, qc_fuse_*.png, inc_it*/}

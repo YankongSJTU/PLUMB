@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
 """求解器边界情况: 精确可解 / 某片只有零权重边 (必须有限, 退回链) / 断链处的先验.
-用法: python -I tests/test_solver_edgecases.py [rot|lin]"""
+用法: python scripts/test_solver_edgecases.py [rot|lin]"""
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 
 import numpy as np

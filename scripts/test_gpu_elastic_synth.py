@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """vreg/gpu_elastic.py 单元测试 + 合成真值恢复测试 + 可选真实 3072 切片 benchmark.
 用法 (A800 节点):
-  python -I tests/test_gpu_elastic_synth.py [--real-data brainA --sec 219]
+  python scripts/test_gpu_elastic_synth.py [--real-data brainA --sec 219]
 """
 import sys
 import time
@@ -12,7 +12,7 @@ import numpy as np
 import cv2
 import torch
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from vreg import gpu_elastic as GE
 from vreg import elastic as EL
 from vreg import qc as QC

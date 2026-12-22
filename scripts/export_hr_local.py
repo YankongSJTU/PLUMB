@@ -10,7 +10,7 @@ Example of a native-resolution (4096 x 4096) full-colour RGB export driven by th
 branches are dataset-specific and must be adapted to your own file layout (the geometry is generic).
 
 Usage (example, .svs source):
-  python -X utf8 -I export_hr_local.py --dataset pancreas --packed <packed_grids.npz> \n      --gray-dir <section dir> --svs-dir <dir with *.svs> --out <export dir> --size 4096 --workers 12
+  python -X utf8 scripts/export_hr_local.py --dataset pancreas --packed <packed_grids.npz> \n      --gray-dir <section dir> --svs-dir <dir with *.svs> --out <export dir> --size 4096 --workers 12
 """
 import re
 import sys
@@ -27,7 +27,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from vreg.imio import imread, imwrite
 from vreg.grid_pack import PackedGrids
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path.cwd()
 
 
 def placement(shape_hw, tissue, work=1536):

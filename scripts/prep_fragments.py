@@ -7,11 +7,11 @@
 (可能是同一张片子上被撕开的大块, 不敢丢). 最后按主块 bbox + pad 裁剪, 让主块占满工作画布.
 
 用法:
-  python -I prep_fragments.py stats --data <src>                      # 普查: 各片连通域面积比 (不写文件)
-  python -I prep_fragments.py apply  --data <src> --out <dst> [--procs 8]
+  python scripts/prep_fragments.py stats --data <src>                      # 普查: 各片连通域面积比 (不写文件)
+  python scripts/prep_fragments.py apply  --data <src> --out <dst> [--procs 8]
      → <dst>/sec_XXXX_{gray,tissue,hole}.png, sec_XXXX_frag.png (仅次级碎片, 无则不写), plan.csv (原 plan + frag 列)
-  python -I prep_fragments.py contrast --data <src> [--blank-thr 2.5]  # 普查: 组织内高通对比度 (空白片 ≈0-2)
-  python -I prep_fragments.py blank --data <src> --out <dst> --secs 14,197,217
+  python scripts/prep_fragments.py contrast --data <src> [--blank-thr 2.5]  # 普查: 组织内高通对比度 (空白片 ≈0-2)
+  python scripts/prep_fragments.py blank --data <src> --out <dst> --secs 14,197,217
      → 新目录: 空白片的 tissue/hole 置空 (run_pairs 自动跨接 i→i+2), 其余文件硬链接
 """
 import os

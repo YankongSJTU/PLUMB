@@ -10,8 +10,8 @@ compose_all 每步对残差做空间平滑 (smooth_sigma=40) 并限幅 —— �
 共模的慢漂移 (整段一起偏) 这一步看不见, 由位姿图 (run_pose.py) 的长程边负责: 仿射看全局, 弹性看局部.
 
 用法 (调度器模式, 每片一个一次性子进程; 断点续跑: 已有增量的片跳过):
-  python -I run_refine.py --data <dir> --start 1 --end 392 [--passes 2] [--neigh 2] [--workers 16]
-子进程: python -I run_refine.py --single --vol <npy> --vmask <npy> --i <k> --neigh 195,197 --w .5,1 --out <npz>
+  python scripts/run_refine.py --data <dir> --start 1 --end 392 [--passes 2] [--neigh 2] [--workers 16]
+子进程: python scripts/run_refine.py --single --vol <npy> --vmask <npy> --i <k> --neigh 195,197 --w .5,1 --out <npz>
 产物: <data>/stack_gw/{aligned_vol.npy, raw_vol.npy, qc_*.png, stats.json, grids/sec_XXXX.npz}
       grids 存 float32 采样网格 (ref 帧位置 → 片帧位置), 供原分辨率导出用.
 """

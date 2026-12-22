@@ -10,7 +10,7 @@ import numpy as np
 from PIL import Image
 
 HERE = Path(__file__).resolve().parent
-SCRIPT = HERE.parent / "paper" / "kartasalo_eval.py"
+SCRIPT = HERE / "kartasalo_eval.py"
 COLORS = [(255, 0, 0), (0, 255, 0), (0, 0, 255), (255, 255, 0)]
 
 

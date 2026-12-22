@@ -6,10 +6,10 @@
 黑底. 配准算法的变换要同样作用到 landmark 图上 (与组织图同坐标系、同尺寸), 评测时按颜色检测圆盘质心.
 
 用法 (读不可信数据, 用 -I 运行):
-  python -I benchmark/kartasalo_eval.py scan  <dir>                                  # 目录结构摘要
-  python -I benchmark/kartasalo_eval.py tre   --landmarks <dir> [--pattern "{i:03d}_{j:03d}.tif"] [--n N]
+  python scripts/kartasalo_eval.py scan  <dir>                                  # 目录结构摘要
+  python scripts/kartasalo_eval.py tre   --landmarks <dir> [--pattern "{i:03d}_{j:03d}.tif"] [--n N]
                                          [--ref-sections <dir>] [--out tre.json]   # 成对 landmark (前列腺)
-  python -I benchmark/kartasalo_eval.py atre --landmarks <dir> [--pattern "{i:03d}.tif"] [--n N]
+  python scripts/kartasalo_eval.py atre --landmarks <dir> [--pattern "{i:03d}.tif"] [--n N]
                                          [--out atre.json]                        # 贯穿 landmark (肝)
 
 指标 (与论文一致, 单位为像素; 用 --pixel-size-um 换算成 µm):

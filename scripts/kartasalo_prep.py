@@ -10,7 +10,7 @@
         同一片的两个集合是同一批特征被标了两次 (中位相距 65-90 µm), 画在一张图里会互相覆盖)
   <out>/landmarks_scaled_obs<obs>.json  每片每点的坐标 (gray 图像素坐标, x 向右 y 向下) 及缩放信息
   <out>/prep_manifest.csv
-用法: python -I benchmark/kartasalo_prep.py --src <extracted>/Data_to_IDA --set liver --out kartasalo/liver --observer 1 [--workers 8]
+用法: python scripts/kartasalo_prep.py --src <extracted>/Data_to_IDA --set liver --out kartasalo/liver --observer 1 [--workers 8]
 """
 import argparse
 import csv
@@ -25,7 +25,7 @@ import numpy as np
 import cv2
 import tifffile
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from server_prep_pancreas import tissue_and_holes   # noqa: E402
 from vreg.imio import imwrite                        # noqa: E402
 

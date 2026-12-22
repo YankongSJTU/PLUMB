@@ -24,15 +24,15 @@ echo "[kata_hr] $SET N=$N start $(date)"
 [ -d $D/stack_hr_vsal/grids ] || W=$W bash scripts/run_hires_vsal.sh $D 1 $N vessel_eval/kartasalo_${SET}_vsal 2>&1 | grep -vE "^\s+\[" | tail -6
 echo "[kata_hr] landmark 图同网格导出 (PLUMB full) $(date)"
 for obs in $OBS; do
-  $PY -I export_stack.py --data $D/lm_$obs --grids $D/stack_hr_vsal/grids --out $D/export_hr_vsal_2048_lm$obs --size 2048 --workers $W --safe-border 2>&1 | tail -1
+  $PY -I scripts/export_stack.py --data $D/lm_$obs --grids $D/stack_hr_vsal/grids --out $D/export_hr_vsal_2048_lm$obs --size 2048 --workers $W --safe-border 2>&1 | tail -1
 done
 echo "[kata_hr] 图像指标 + ATRE (PLUMB full) $(date)"
-$PY -I eval_sota_unified.py --name ours_full --stack-dir $D/export_hr_vsal_2048 --ref-export $D/export_2048 --out $B/eval_ours_full.json --workers $W --sagittal $D/export_hr_vsal_2048/sagittal_ours_full.png
+$PY -I scripts/eval_sota_unified.py --name ours_full --stack-dir $D/export_hr_vsal_2048 --ref-export $D/export_2048 --out $B/eval_ours_full.json --workers $W --sagittal $D/export_hr_vsal_2048/sagittal_ours_full.png
 lm_eval() {  # $1 = json 名, $2 = 集合 a 目录, $3 = 集合 b 目录 (前列腺; 肝留空)
   if [ "$SET" = prostate ]; then
-    $PY -I benchmark/kartasalo_eval.py tre_gray --landmarks $2 --landmarks-b $3 --n $N --pixel-size-um $PX --out $B/eval_lm_$1_obs$obs.json | head -3
+    $PY -I scripts/kartasalo_eval.py tre_gray --landmarks $2 --landmarks-b $3 --n $N --pixel-size-um $PX --out $B/eval_lm_$1_obs$obs.json | head -3
   else
-    $PY -I benchmark/kartasalo_eval.py atre_gray --landmarks $2 --n $N --pixel-size-um $PX --out $B/eval_lm_$1_obs$obs.json | head -2
+    $PY -I scripts/kartasalo_eval.py atre_gray --landmarks $2 --n $N --pixel-size-um $PX --out $B/eval_lm_$1_obs$obs.json | head -2
   fi
 }
 for obs in $OBS_REAL; do

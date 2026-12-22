@@ -16,7 +16,7 @@
   3) 可视化: 输出标准 4 列矢状正交重切图 <out_dir>/<name>_sagittal.png 供并排制图.
 
 用法:
-  python -I eval_sota_unified.py --name valis --stack-dir sota_bench/pancreas/valis_2048 \
+  python scripts/eval_sota_unified.py --name valis --stack-dir sota_bench/pancreas/valis_2048 \
       --ref-export pancreas/export_hr_vsal_2048 --out sota_bench/pancreas/eval_valis.json --workers 24
 """
 import sys

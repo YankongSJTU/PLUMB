@@ -4,7 +4,7 @@
 → cv2.remap 原始 gray. 导出画布与 ref 帧对齐, 所有片同一画布 → 可直接堆成 3D.
 
 用法:
-  python -I export_stack.py --data <sections> --grids <stack_gw/grids> --out <dir> [--size 2048] [--workers 8]
+  python scripts/export_stack.py --data <sections> --grids <stack_gw/grids> --out <dir> [--size 2048] [--workers 8]
 产物: <out>/sec_XXXX.png (灰度, 背景 240) + <out>/sec_XXXX_tissue.png + manifest.csv (每片的 scale/offset)
       网格文件: grid_XXXX.npz (键 grid, float32 (1536,1536,2)); run_stack.py 的网格可用 --from-stack 现算
 """

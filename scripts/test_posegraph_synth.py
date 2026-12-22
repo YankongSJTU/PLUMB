@@ -3,12 +3,12 @@
 N 片沿 z 排列, 真值绝对位姿 = 相邻真值增量 (小旋转 + 平移, 含若干真实大角度跳变) 的累乘.
 生成边: 相邻边 (带 σ=1° 噪声, 其中 frac_bad 比例是 ±20° 的粗大错误) + 跨度 k 的长程边
 (噪声随 k 增大). 比较 链乘积 / 位姿图 的每片绝对旋转误差与中心位置误差.
-用法: python -I tests/test_posegraph_synth.py [N] [frac_bad] [seed]
+用法: python scripts/test_posegraph_synth.py [N] [frac_bad] [seed]
 """
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 
 import numpy as np

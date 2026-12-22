@@ -1,7 +1,7 @@
 """合成最小用例验证 run_sota_bench.valis_rigid_report / valis_rescue_rigid_outliers 的约定 (processed 尺度 400x300).
-在集群登录节点跑: env_sota/bin/python -I tests/test_valis_rescue.py"""
+在集群登录节点跑: env_sota/bin/python scripts/test_valis_rescue.py"""
 import sys, numpy as np
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 import run_sota_bench as R
 from valis import warp_tools
 W, H = 400, 300   # processed shape (w, h)

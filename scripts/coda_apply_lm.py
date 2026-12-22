@@ -10,7 +10,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from vreg import coda_reg as CR           # noqa: E402
 from vreg.imio import imread, imwrite     # noqa: E402
 

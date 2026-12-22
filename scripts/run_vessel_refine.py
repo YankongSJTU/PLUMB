@@ -14,7 +14,7 @@
        - 图像细尺度 NCC (adj_b15, skip2_b15, 1536_b4) 与 Jacobian 零折叠检验.
 
 用法:
-  python -I run_vessel_refine.py --data pancreas --start 1 --end 92 \
+  python scripts/run_vessel_refine.py --data pancreas --start 1 --end 92 \
       --init-grids pancreas/stack_hr/grids --out-subdir stack_hr_v_val \
       --reg-vessel 0.03 --holdout-frac 0.2 --passes 1
 """

@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
 """位姿图驱动: 长程边配准 + 全局仿射求解 (消除顺序复合的漂移).
 用法 (本地/服务器通用; 调度器模式同 run_pairs: 每条边一个一次性子进程):
-  长程边:  python -I run_pose.py edges --data <dir> --start 1 --end 392 --ks 2,4,8,16,32 \
+  长程边:  python scripts/run_pose.py edges --data <dir> --start 1 --end 392 --ks 2,4,8,16,32 \
               [--workers 16] [--kind similarity] [--python-cmd "..."]
-  单条边:  python -I run_pose.py edges --single --data <dir> --i 20 --k 8
-  求解:    python -I run_pose.py solve --data <dir> --start 1 --end 392 [--ref 0=自动] [--ks 2,4,8,16,32]
+  单条边:  python scripts/run_pose.py edges --single --data <dir> --i 20 --k 8
+  求解:    python scripts/run_pose.py solve --data <dir> --start 1 --end 392 [--ref 0=自动] [--ks 2,4,8,16,32]
 产物: <data>/<pairs_subdir>_lr/edge_XXXX_YYYY.npz (M: 后片帧→前片帧, ncc_init/ncc_scan/ncc, overlap, dth, mi_ok, kind)
       <data>/<pairs_subdir>_lr/poses.npz      (secs, P: ref 帧 → 片 s 帧的 2x3, 每片一个) —— run_stack 自动使用
       第二轮 (--init pose --force): 用第一轮位姿图解做初值重算长程边 (链上坏对不再带偏初值), 再 solve

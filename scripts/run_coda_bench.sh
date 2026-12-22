@@ -17,12 +17,12 @@ REF=$DS/export_hr_vsal_2048
 if [ "$SC" = "1.0" ]; then NAME=coda; else NAME=coda_half; fi
 echo "[coda] $DS in_scale=$SC threads=$T host=$(hostname) start $(date)"
 echo "[coda] 自测 (合成数据, 全局配准 9 例)"
-$PY tests/test_coda_reg.py --size 768 --fast 2>&1 | grep -E "OK|FAIL|ALL|Error" | tail -12 || true
+$PY scripts/test_coda_reg.py --size 768 --fast 2>&1 | grep -E "OK|FAIL|ALL|Error" | tail -12 || true
 echo "[coda] 配准 $DS ($NAME)"
-$PY run_sota_bench.py coda --bench $B --threads $T --in-scale $SC --out-name ${NAME}_2048 || exit 1
+$PY scripts/run_sota_bench.py coda --bench $B --threads $T --in-scale $SC --out-name ${NAME}_2048 || exit 1
 echo "[coda] 统一评测"
-$PY eval_sota_unified.py --name $NAME --stack-dir $B/${NAME}_2048 --ref-export $REF --out $B/eval_${NAME}.json --workers $T \
+$PY scripts/eval_sota_unified.py --name $NAME --stack-dir $B/${NAME}_2048 --ref-export $REF --out $B/eval_${NAME}.json --workers $T \
     --sagittal $B/${NAME}_2048/sagittal_${NAME}.png
-$PY eval_sota_unified.py --name ${NAME}_global --stack-dir $B/${NAME}_2048_globalonly --ref-export $REF --out $B/eval_${NAME}_global.json \
+$PY scripts/eval_sota_unified.py --name ${NAME}_global --stack-dir $B/${NAME}_2048_globalonly --ref-export $REF --out $B/eval_${NAME}_global.json \
     --workers $T --sagittal $B/${NAME}_2048_globalonly/sagittal_${NAME}_global.png
 echo "[coda] done $(date)"

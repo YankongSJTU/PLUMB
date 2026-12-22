@@ -18,36 +18,36 @@ echo "fresh run: D=$D N=$N W=$W KS=$KS  $(date)"
 
 n_pairs=$(ls $D/pairs_mc 2>/dev/null | grep -c pair_)
 if [ "$n_pairs" -lt $((N - 2)) ]; then
-  $PY run_pairs.py --data $D --start 1 --end $N --pairs-subdir pairs_mc --no-elastic --n-cand 3 \
+  $PY scripts/run_pairs.py --data $D --start 1 --end $N --pairs-subdir pairs_mc --no-elastic --n-cand 3 \
       --workers $W --threads 1 --python-cmd "$PYC" > $LOG/pairs_mc.log 2>&1
   echo "pairs_mc done $(date): $(ls $D/pairs_mc | grep -c pair_) / $((N - 1))"
 fi
 n_edges=$(ls $D/pairs_g_lr 2>/dev/null | grep -c edge_)
 n_exp=0; for k in ${KS//,/ }; do [ "$N" -gt "$k" ] && n_exp=$((n_exp + N - k)); done
 if [ "$n_edges" -lt $((n_exp / 2)) ]; then
-  $PY run_pose.py edges --data $D --start 1 --end $N --ks $KS --init global --sub pairs_g_lr --pairs-subdir pairs_mc \
+  $PY scripts/run_pose.py edges --data $D --start 1 --end $N --ks $KS --init global --sub pairs_g_lr --pairs-subdir pairs_mc \
       --workers $W --threads 1 --python-cmd "$PYC" > $LOG/edges_g.log 2>&1
   echo "edges (global) done $(date): $(ls $D/pairs_g_lr | grep -c edge_)"
 fi
 n_val=$(ls $D/pairs_g_lr_val 2>/dev/null | grep -c edge_)
 n_exp_val=0; for k in 6 12 24; do [ "$N" -gt "$k" ] && n_exp_val=$((n_exp_val + (N - k + 2) / 3)); done
 if [ "$n_val" -lt $((n_exp_val / 2)) ]; then
-  $PY run_pose.py edges --data $D --start 1 --end $N --ks 6,12,24 --step 3 --init global --sub pairs_g_lr_val \
+  $PY scripts/run_pose.py edges --data $D --start 1 --end $N --ks 6,12,24 --step 3 --init global --sub pairs_g_lr_val \
       --pairs-subdir pairs_mc --workers $W --threads 1 --python-cmd "$PYC" > $LOG/edges_g_val.log 2>&1
   echo "val edges done $(date): $(ls $D/pairs_g_lr_val | grep -c edge_)"
 fi
-$PY run_pose.py solve --data $D --start 1 --end $N --ks $KS --sub pairs_g_lr --pairs-subdir pairs_mc --solver rot --show 12 \
+$PY scripts/run_pose.py solve --data $D --start 1 --end $N --ks $KS --sub pairs_g_lr --pairs-subdir pairs_mc --solver rot --show 12 \
     > $LOG/solve_g.log 2>&1
 echo "solve done $(date)"
 $PY scripts/diag_pose_val.py $D pairs_g_lr_val $D/pairs_g_lr/poses.npz --min-ncc=0.4 > $LOG/val_g.log 2>&1
 cat $LOG/val_g.log
 [ -f $D/stack_gw/stats.json ] || \
-$PY run_refine.py --data $D --start 1 --end $N --init affine --passes 2 --out-subdir stack_gw --pairs-subdir pairs_g \
+$PY scripts/run_refine.py --data $D --start 1 --end $N --init affine --passes 2 --out-subdir stack_gw --pairs-subdir pairs_g \
     --workers $W --threads 1 --python-cmd "$PYC" > $LOG/refine.log 2>&1
 echo "groupwise done $(date)"
 grep "\[pass" $LOG/refine.log
 [ -f $D/export_2048/manifest.csv ] || \
-$PY export_stack.py --data $D --grids $D/stack_gw/grids --out $D/export_2048 --size 2048 --workers 8 --blank-frag \
+$PY scripts/export_stack.py --data $D --grids $D/stack_gw/grids --out $D/export_2048 --size 2048 --workers 8 --blank-frag \
     > $LOG/export.log 2>&1
 echo "export done $(date): $(ls $D/export_2048 | grep -c '^sec_[0-9]*\.png$') 片"
 echo "FRESH_RUN_DONE $D $(date)"

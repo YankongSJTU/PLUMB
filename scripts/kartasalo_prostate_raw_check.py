@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """前列腺基准: 直接从坐标文件算未配准的 TRE (相邻片对应点距离), 校验与论文 Table 1 的 Unregistered 行 (489.26 / 2392.19 µm) 是否一致,
-并给出前 52 片子集 (51 对) 的值. 用法: python -I benchmark/kartasalo_prostate_raw_check.py [data_dir]
+并给出前 52 片子集 (51 对) 的值. 用法: python scripts/kartasalo_prostate_raw_check.py [data_dir]
 """
 import sys
 from pathlib import Path

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """vreg/coda_reg.py 合成数据自测 (本地或集群登录节点均可跑, 不依赖数据).
 
-  python -I tests/test_coda_reg.py [--size 1024 --n 7]
+  python scripts/test_coda_reg.py [--size 1024 --n 7]
 
 1. calc_transform 符号: B 内容平移 +s 后, calc_transform(A, B) 应返回 -s (把 B 平移 -s 回到 A).
 2. 全局配准: 动片 = 参考片逆时针转 θ (含 90/180/270 族) 再平移, 可选上下翻转; calculate_global_reg 后对齐片与参考 NCC 高、角度正确.
@@ -17,7 +17,7 @@ from pathlib import Path
 import numpy as np
 import cv2
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from vreg import coda_reg as CR   # noqa: E402
 
 cv2.setNumThreads(4)

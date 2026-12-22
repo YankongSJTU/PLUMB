@@ -14,15 +14,15 @@
     - dhr_gw      : DeeperHistReg Non-Rigid (2024, default_nonrigid_high_resolution on GPU)
 
 用法:
-  python -I run_sota_bench.py prep        --data pancreas --out sota_bench/pancreas [--blank-frag]
-  python -I run_sota_bench.py valis       --bench sota_bench/pancreas [--no-rematch-rot --rescue-rigid]
-  python -I run_sota_bench.py valis_report --pickle <bench>/valis_work/post_rigid.pickle   # 只看刚性阶段体检
-  python -I run_sota_bench.py dhr_e2e     --bench sota_bench/pancreas
-  python -I run_sota_bench.py elastix_e2e --bench sota_bench/pancreas
-  python -I run_sota_bench.py ants_gw     --bench sota_bench/pancreas --workers 16
-  python -I run_sota_bench.py elastix_gw  --bench sota_bench/pancreas --workers 16
-  python -I run_sota_bench.py dhr_gw      --bench sota_bench/pancreas --passes 2
-  python -I run_sota_bench.py coda        --bench sota_bench/pancreas --threads 16   # → coda_2048/ + coda_2048_globalonly/
+  python scripts/run_sota_bench.py prep        --data pancreas --out sota_bench/pancreas [--blank-frag]
+  python scripts/run_sota_bench.py valis       --bench sota_bench/pancreas [--no-rematch-rot --rescue-rigid]
+  python scripts/run_sota_bench.py valis_report --pickle <bench>/valis_work/post_rigid.pickle   # 只看刚性阶段体检
+  python scripts/run_sota_bench.py dhr_e2e     --bench sota_bench/pancreas
+  python scripts/run_sota_bench.py elastix_e2e --bench sota_bench/pancreas
+  python scripts/run_sota_bench.py ants_gw     --bench sota_bench/pancreas --workers 16
+  python scripts/run_sota_bench.py elastix_gw  --bench sota_bench/pancreas --workers 16
+  python scripts/run_sota_bench.py dhr_gw      --bench sota_bench/pancreas --passes 2
+  python scripts/run_sota_bench.py coda        --bench sota_bench/pancreas --threads 16   # → coda_2048/ + coda_2048_globalonly/
 """
 import os
 import sys

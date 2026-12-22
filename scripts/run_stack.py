@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 栈合成 + QC: 复合位移场到中间参考片 → 对齐栈 → 矢状重切/融合条带/血管轨迹平滑度.
-用法: python -I run_stack.py --data <dir> --start S --end E [--ref auto]
+用法: python scripts/run_stack.py --data <dir> --start S --end E [--ref auto]
 输出: <data>/stack/{aligned_vol.npy, raw_vol.npy, qc_*.png, stats.json}
 """
 import sys

@@ -13,8 +13,8 @@
   - vessel_3d_compare.png: XY/XZ/YZ 三视图 3D 血管树对比图 (pose vs stack_gw vs stack_hr)
 
 用法:
-  python -I run_vessel_eval.py --data brainA --out vessel_eval/brainA --workers 32
-  python -I run_vessel_eval.py --data brainB/sections_v5 --out vessel_eval/brainB --blank-frag --workers 32
+  python scripts/run_vessel_eval.py --data brainA --out vessel_eval/brainA --workers 32
+  python scripts/run_vessel_eval.py --data brainB/sections_v5 --out vessel_eval/brainB --blank-frag --workers 32
 """
 import sys
 import json

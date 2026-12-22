@@ -12,7 +12,7 @@ brainB v2 抽取: 先弄清每张玻片上有哪些物理切面 (重复扫描聚
           → 在全景图上给每个簇找位置 (组织 blob + 扫角度 NCC) → 按玻片上 x 序 = z 序
           → plan.csv + plan_diag.json (不设每玻片上限, 先看分布再定规则)
   extract: 读代表 stack 全分辨率 → 裁组织 bbox+pad → runs/brainB/sections_v2/sec_XXXX_{gray,tissue,hole}.png
-用法: python -I extract_brainB_v2.py thumbs | plan [max_per_slide] | extract
+用法: python scripts/extract_brainB_v2.py thumbs | plan [max_per_slide] | extract
 """
 import sys
 import csv
@@ -25,7 +25,7 @@ from multiprocessing import Pool
 import numpy as np
 import cv2
 
-sys.path.insert(0, r"E:\连续切片")
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from vreg.imio import imread, imwrite
 from vreg.ets import read_ets
 import extract_brainA_v2 as X
