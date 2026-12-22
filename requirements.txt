@@ -1,0 +1,13 @@
+# core (CPU pipeline)
+numpy>=1.24
+scipy>=1.10
+opencv-python>=4.8
+SimpleITK>=2.3
+Pillow>=9.0
+tifffile>=2023.1.23
+# native-resolution GPU refinement (run_refine_gpu.py)
+torch>=2.0
+# optional
+# openslide-python      # reading .svs whole-slide images (server_prep_pancreas.py)
+# scikit-image          # baselines in run_sota_bench.py
+# valis, deeperhistreg, itk-elastix, antspyx, pyvips   # baselines (run_sota_bench.py), install separately

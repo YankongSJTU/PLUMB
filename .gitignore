@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+*.npz
+*.npy
+*.log
+*.out
+*.err
+_run/
+# outputs of the demo and of the pipeline (sections stay, products are ignored)
+demo/liver_demo/pairs_*/
+demo/liver_demo/stack_*/
+demo/liver_demo/export_*/
+demo/liver_demo/logs/
+demo/liver_demo/lm_1/export_*/
+demo/liver_demo/_old_*/
+*.zip
