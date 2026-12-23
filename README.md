@@ -4,7 +4,7 @@
 
 PLUMB registers large serial histology stacks — hundreds of H&E sections placed on slides at arbitrary rotations, with tears, fragments and the occasional blank section — without the drift of sequential pipelines. Every pairwise transform is estimated over the full 360° rotation range with no chain initialization, edges between distant sections close loops, inconsistent edges are screened by triangle consistency, and all poses are solved jointly in a rotation-first pose graph. Each section is then refined groupwise against the average of its neighbours by a diffeomorphic deformation estimated at native resolution on the GPU, applied to the original image exactly once.
 
-<!-- docs/architecture.png is inserted here once the figure is finalized -->
+<p align="center"><img src="docs/architecture.png" alt="PLUMB architecture: serial sections -> 360° global edges -> rotation-first pose graph -> groupwise diffeomorphic refinement -> aligned 3D volume" width="100%"></p>
 
 ## Quick start
 
