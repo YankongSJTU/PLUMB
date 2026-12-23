@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""kartasalo_eval.py 的合成数据自检: 生成 6 片 200x300 的 landmark 圆盘图 (贯穿型 + 成对型), 已知位移 → 检查 TRE/ATRE 数值."""
+"""scripts/kartasalo_eval.py 的合成数据自检: 生成 6 片 200x300 的 landmark 圆盘图 (贯穿型 + 成对型), 已知位移 → 检查 TRE/ATRE 数值."""
 import json
 import subprocess
 import sys
@@ -10,7 +10,7 @@ import numpy as np
 from PIL import Image
 
 HERE = Path(__file__).resolve().parent
-SCRIPT = HERE / "kartasalo_eval.py"
+SCRIPT = HERE / "scripts/kartasalo_eval.py"
 COLORS = [(255, 0, 0), (0, 255, 0), (0, 0, 255), (255, 255, 0)]
 
 

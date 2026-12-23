@@ -1,6 +1,6 @@
 #!/bin/bash
-# Kartasalo 公开基准上跑完整 PLUMB (含 3072 SVF 精化): 在 run_kartasalo.sh 之后.
-#   run_hires_gpu.sh (stack_hr) → run_hires_vsal.sh (stack_hr_vsal + export_hr_vsal_2048) → landmark 图同网格导出 → 图像指标 + ATRE
+# Kartasalo 公开基准上跑完整 PLUMB (含 3072 SVF 精化): 在 scripts/run_kartasalo.sh 之后.
+#   scripts/run_hires_gpu.sh (stack_hr) → scripts/run_hires_vsal.sh (stack_hr_vsal + export_hr_vsal_2048) → landmark 图同网格导出 → 图像指标 + ATRE
 # 用法: sbatch --job-name=kata_liver_hr --partition=gpu --gres=gpu:2 --cpus-per-task=16 --time=3:00:00 slurm/vreg_job.sh bash scripts/run_kartasalo_hires.sh liver 47 "1 2"
 set -u
 SET=${1:?liver|prostate}

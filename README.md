@@ -55,6 +55,10 @@ python scripts/run_sota_bench.py --help                # VALIS / DeeperHistReg /
 bash scripts/run_coda_bench.sh <bench dir> 16          # CODA re-implementation: self-test + registration + unified metrics
 ```
 
+## Analysis
+
+`scripts/analysis/` holds the analyses of the paper (see its README): the known-answer benchmark (`synth_make.py`, `synth_eval.py`, `summarize_synth.py`), the method-independent global-consistency audit (`audit_consistency.py`, `summarize_consistency.py`), folding and sharpness audits (`audit_fold_dhr.py`, `eval_elastix_jacobian.py`, `build_assets.py`), pose-graph diagnostics (edge families, residuals, held-out validation), ablation comparisons and section/vessel QC. `scripts/experiments/` keeps the Slurm driver scripts of every experiment as run on our cluster.
+
 ## Public landmark benchmark
 
 `scripts/kartasalo_*.py` are the tools for the 3D histology reconstruction benchmark of Kartasalo et al. (Bioinformatics 2018): mouse liver with four laser holes through the block (47 sections) and mouse prostate with annotated point pairs (260 sections).
@@ -87,7 +91,9 @@ python scripts/test_coda_reg.py --fast      # CODA re-implementation
 ```
 run.sh                one-click pipeline (demo by default)
 scripts/              all Python code: vreg/ (core library), command-line entry points, benchmark tools, tests,
-                      and the bash pipeline scripts (run_fresh.sh, run_hires_*.sh, run_kartasalo*.sh, …)
+                      and the bash pipeline scripts (scripts/run_fresh.sh, run_hires_*.sh, run_kartasalo*.sh, …)
+  scripts/analysis/    analyses of the paper (known-answer benchmark, consistency / folding / sharpness audits, QC)
+  scripts/experiments/ Slurm drivers of the paper's experiments, kept as the record of how each table was computed
 slurm/                Slurm wrappers
 demo/                 demo data (12 public liver sections + landmark images) and meta.json
 docs/                 architecture figure

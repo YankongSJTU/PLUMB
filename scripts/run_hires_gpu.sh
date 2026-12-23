@@ -1,7 +1,7 @@
 #!/bin/bash
 # Native-resolution (up to 3072 px) groupwise GPU refinement: two rounds of B-spline stationary-velocity-field
 # increments (scaling-and-squaring, fold-free acceptance), followed by a 2048-px export of the aligned stack.
-# Requires run_fresh.sh (stack_gw/grids) to have been run.
+# Requires scripts/run_fresh.sh (stack_gw/grids) to have been run.
 # Usage:
 #   bash scripts/run_hires_gpu.sh <section directory> <first section> <last section> [extra scripts/export_stack.py args]
 #   sbatch --partition=gpu --gres=gpu:2 --cpus-per-task=16 --time=2:00:00 slurm/vreg_job.sh bash scripts/run_hires_gpu.sh data/stack 1 92

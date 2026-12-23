@@ -38,12 +38,12 @@ def read_rgb(p):
     return np.asarray(im)
 
 
-LEVELS_A = [35, 60, 85, 110]        # kartasalo_prep.py 的灰度编码: 集合 a (本片作为配对 (i, i+1) 的第一张), 目录 lm_<obs>
+LEVELS_A = [35, 60, 85, 110]        # scripts/kartasalo_prep.py 的灰度编码: 集合 a (本片作为配对 (i, i+1) 的第一张), 目录 lm_<obs>
 LEVELS_B = [35, 60, 85, 110]        # 集合 b (本片作为配对 (i-1, i) 的第二张; 肝没有), 单独的目录 lm_<obs>b, 同样的灰度级
 
 
 def detect_disks_gray(a, levels, tol=8, min_area=25, min_fill=0.4):
-    """灰度编码圆盘图 (kartasalo_prep.py 产物, 经配准变换导出, 双线性插值后圆盘核心仍是精确灰度级):
+    """灰度编码圆盘图 (scripts/kartasalo_prep.py 产物, 经配准变换导出, 双线性插值后圆盘核心仍是精确灰度级):
     每个灰度级取 |v - level| <= tol 的连通块, 按像素数从大到小取第一个 "紧实" 的 (面积 >= min_area 且 占其包围盒 >= min_fill,
     排除组织边缘/别的圆盘边缘上插值出来的细长条) 的质心. 返回 {level: (y, x) 或 None}, 像素数."""
     a = a.astype(np.int16) if a.ndim == 2 else a[..., 0].astype(np.int16)
@@ -257,7 +257,7 @@ def cmd_atre(a):
 
 # ------------------------------------------------------------------ 灰度编码 (本管线导出) 的 TRE / ATRE
 def cmd_tre_gray(a):
-    """前列腺成对 TRE, 灰度编码圆盘 (kartasalo_prep.py: 集合 a = 本片作为配对第一张的 4 点, 集合 b = 作为第二张的 4 点, 两张图).
+    """前列腺成对 TRE, 灰度编码圆盘 (scripts/kartasalo_prep.py: 集合 a = 本片作为配对第一张的 4 点, 集合 b = 作为第二张的 4 点, 两张图).
     --landmarks = 集合 a 的目录 (第 i 片的点), --landmarks-b = 集合 b 的目录 (第 i+1 片的点); 文件 sec_{i:04d}.png
     (与组织图同变换导出, 任意画布尺寸), 同一对的第 j 个点 = a_j 与 b_j."""
     L = Path(a.landmarks)
@@ -355,7 +355,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("scan"); s.add_argument("dir"); s.set_defaults(fn=cmd_scan)
-    g = sub.add_parser("tre_gray", help="成对 TRE, 灰度编码圆盘 (kartasalo_prep.py + export_stack / CODA apply)")
+    g = sub.add_parser("tre_gray", help="成对 TRE, 灰度编码圆盘 (scripts/kartasalo_prep.py + export_stack / CODA apply)")
     g.add_argument("--landmarks", required=True, help="集合 a 的目录 (第 i 片的 4 个点)"); g.add_argument("--landmarks-b", default="", help="集合 b 的目录 (第 i+1 片的 4 个点; 默认同 --landmarks)")
     g.add_argument("--pattern", default="sec_{i:04d}.png"); g.add_argument("--n", type=int, required=True)
     g.add_argument("--levels-a", default="35,60,85,110"); g.add_argument("--levels-b", default="35,60,85,110"); g.add_argument("--tol", type=int, default=8)

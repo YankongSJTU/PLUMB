@@ -1,5 +1,5 @@
 #!/bin/bash
-# Kartasalo 公开基准上的其它基线 (在 run_kartasalo.sh 之后跑, 需要 bench prep 的 raw_2048_tif / raw_2048_lm_<obs>):
+# Kartasalo 公开基准上的其它基线 (在 scripts/run_kartasalo.sh 之后跑, 需要 bench prep 的 raw_2048_tif / raw_2048_lm_<obs>):
 #   VALIS (env_sota, 含 landmark 图 warp) → 统一图像指标 + landmark 评测; itk-elastix 链 (仅图像指标, 适配器不保留变换).
 # 用法: sbatch --job-name=kata_liver_valis --cpus-per-task=16 --time=1-00:00:00 slurm/vreg_job.sh bash scripts/run_kartasalo_valis.sh liver 47 "1 2"
 set -u

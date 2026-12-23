@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""把 CODA 的每片变换 (coda_work/<name>/sec_XXXX.npz) 作用到同帧的 landmark 圆盘图 (raw_2048_lm_<obs>/), 供 kartasalo_eval.py 评测.
+"""把 CODA 的每片变换 (coda_work/<name>/sec_XXXX.npz) 作用到同帧的 landmark 圆盘图 (raw_2048_lm_<obs>/), 供 scripts/kartasalo_eval.py 评测.
 
 用法: python -I scripts/coda_apply_lm.py --bench sota_bench/kartasalo_liver --lm raw_2048_lm_1 --work coda_work/coda_2048 --out coda_2048_lm_1 [--in-scale 1.0]
 """
