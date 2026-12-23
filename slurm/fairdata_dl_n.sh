@@ -7,7 +7,9 @@ n=${1:?need run index}
 cd ~/vesselreg/public_data/kartasalo2018 || exit 1
 URL="$(cat token_$n.txt)"
 OUT="run_$n.zip"
-EXPECTED=63791584499
+# 2026-12-23: 外层 zip 实际 63804636610 字节 (元数据里的 63791584499 是内层 zip 的解压大小), 改为结构校验而不是字节数
+EXPECTED=63804636610
+PY=${VREG_PY:-$HOME/vesselreg/venv/bin/python}
 echo "start run $n $(date '+%F %T') on $(hostname)"
 wget --tries=1 --timeout=180 -O "$OUT" "$URL" > wget_$n.log 2>&1 &
 WPID=$!
@@ -21,7 +23,8 @@ wait $WPID; rc=$?
 sz=$(stat -c %s "$OUT" 2>/dev/null || echo 0)
 echo "end run $n $(date '+%F %T') rc=$rc size=$sz expected=$EXPECTED"
 tail -2 wget_$n.log
-if [ "$rc" -eq 0 ] && [ "$sz" -eq "$EXPECTED" ]; then
+zip_ok() { $PY -I -c "import sys, zipfile; z = zipfile.ZipFile(sys.argv[1]); i = z.infolist(); assert i and all(x.compress_type in (0, 8) for x in i); print('zip entries', len(i), 'first', i[0].filename, i[0].compress_size, i[0].file_size)" "$1" 2>&1; }
+if [ "$rc" -eq 0 ] && [ "$sz" -eq "$EXPECTED" -o "$sz" -gt 63000000000 ] && zip_ok "$OUT"; then
   echo "run $n $(date '+%F %T')" >> DONE.flag
   mv "$OUT" "c76335fa-cdcf-4ddc-ab1c-1882bad82861_dszblz1l.zip" 2>/dev/null || mv "$OUT" "done_$n.zip"
   md5sum c76335fa-cdcf-4ddc-ab1c-1882bad82861_dszblz1l.zip done_$n.zip 2>/dev/null > md5.txt
