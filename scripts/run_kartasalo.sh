@@ -23,7 +23,8 @@ echo "[kata] $SET N=$N W=$W SRC=$SRC start $(date)"
 
 echo "[kata] 1. prep (landmark 圆盘图 + 4 µm/px 切片)"
 for obs in $OBS_REAL; do
-  [ -f $D/landmarks_scaled_obs$obs.json ] || $PY -I scripts/kartasalo_prep.py --src $SRC --set $SET --out $D --observer $obs --workers $W 2>&1 | tail -2
+  n_have=$($PY -I -c "import json,sys; print(len(json.load(open(sys.argv[1]))['sections']))" $D/landmarks_scaled_obs$obs.json 2>/dev/null || echo 0)
+  [ "$n_have" -eq "$N" ] || $PY -I scripts/kartasalo_prep.py --src $SRC --set $SET --out $D --observer $obs --workers $W 2>&1 | tail -2
 done
 PX=$($PY -I - "$D/landmarks_scaled_obs1.json" <<'EOF'
 import json, sys
