@@ -178,6 +178,7 @@ def main():
     ap.add_argument("--max-inc", type=float, default=40.0, help="单轮增量 p99 限幅 (px)")
     ap.add_argument("--smooth", type=float, default=10.0, help="增量场空间平滑 sigma (px), 0 关闭")
     ap.add_argument("--pairs-subdir", default="pairs", help="片对子目录 (与 run_pairs 一致)")
+    ap.add_argument("--poses", default=None, help="位姿图 npz (默认自动用 <data>/<pairs_subdir>_lr/poses.npz; 变体实验时指定)")
     ap.add_argument("--init", default="chain", choices=["chain", "affine", "grids"],
                     help="起点: chain = 位姿图/链仿射 + 链弹性残差 (平滑限幅); affine = 纯仿射; "
                          "grids = 已有的 1536 采样网格 (--init-grids, 默认 <data>/stack_gw/grids), 用于在其上做 2× 精化")
@@ -223,9 +224,9 @@ def main():
         a.end = max(j for _, j in pairs)
     secs = list(range(a.start, a.end + 1))
     ref = a.ref if a.ref else secs[len(secs) // 2]
-    pfile = data / (a.pairs_subdir + "_lr") / "poses.npz"
+    pfile = Path(a.poses) if a.poses else data / (a.pairs_subdir + "_lr") / "poses.npz"
     poses = RS.load_poses(pfile) if pfile.exists() else None
-    print(f"ref={ref}, 位姿图: {'有' if poses else '无 (纯链)'}, init={a.init}, passes={a.passes}, neigh=±{a.neigh}", flush=True)
+    print(f"ref={ref}, 位姿图: {pfile.name if poses else '无 (纯链)'}, init={a.init}, passes={a.passes}, neigh=±{a.neigh}", flush=True)
 
     t0 = time.time()
     vol_raw, tmask = load_volumes(data, secs, a.work)

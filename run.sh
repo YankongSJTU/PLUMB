@@ -16,7 +16,8 @@
 # Stages (each is skipped if its output already exists, so the script can be re-run after an interruption):
 #   1 pairwise registration of adjacent sections over the full rotation range        -> <dir>/pairs_mc/
 #   2 long-range edges (full-rotation search, no chain initialization)                -> <dir>/pairs_g_lr/
-#   3 held-out edges (6/12/24 apart) + rotation-first pose graph + validation        -> <dir>/pairs_g_lr/poses.npz
+#   3 held-out edges (6/12/24 apart), span-wise translation-bias check of the long-range
+#     edges (scripts/calibrate_edges.py), rotation-first pose graph + validation      -> <dir>/pairs_g_lr/poses.npz
 #   4 groupwise refinement: two passes, Mattes-MI B-spline at 1536 px (CPU)           -> <dir>/stack_gw/
 #   5 (optional) native-resolution groupwise GPU refinement                          -> <dir>/stack_hr/
 #   6 export of the aligned stack (single resampling)                                -> <dir>/export_<size>/
@@ -85,11 +86,25 @@ if [ -n "$VALKS" ] && [ "$(count "$DATA"/pairs_g_lr_val/edge_*.npz)" -lt 1 ]; th
   log "3/7 held-out edges (spans $VALKS)"
   run edges_val "$PY" -I scripts/run_pose.py edges --data "$DATA" --start 1 --end "$N" --ks "$VALKS" --step 3 --init global --sub pairs_g_lr_val --pairs-subdir pairs_mc --workers "$W" --threads 1
 fi
-log "3/7 rotation-first pose graph"
-run solve "$PY" -I scripts/run_pose.py solve --data "$DATA" --start 1 --end "$N" --ks "$KS" --sub pairs_g_lr --pairs-subdir pairs_mc --solver rot --show 6
+log "3/7 span-wise translation bias check of long-range edges, then rotation-first pose graph"
+# The candidate translation of a long-range edge is seeded by the tissue outline, so all edges of one span can share a
+# translation bias relative to the local content that adjacent sections track. Estimate it per span as the median offset
+# between the span's edges and the adjacent-chain composition and subtract it, but only when >= 75% of the edges of that
+# span agree in direction (on the prostate stacks spans >= 8, on the brain/pancreas stacks none). Held-out edges are
+# corrected with the same model. CALIB=0 disables.
+SOLVE_SUB=pairs_g_lr
+VAL_SUB=pairs_g_lr_val
+if [ "${CALIB:-1}" = "1" ] && [ ! -f "$DATA/pairs_g_cgate/bias_model.json" ]; then
+  run calibrate "$PY" -I scripts/calibrate_edges.py "$DATA" --sub pairs_g_lr --out pairs_g_cgate --alpha gate --pairs-subdir pairs_mc
+  [ -d "$DATA/pairs_g_lr_val" ] && run calibrate_val "$PY" -I scripts/calibrate_edges.py "$DATA" --sub pairs_g_lr_val --out pairs_g_lr_val_cal --apply-model "$DATA/pairs_g_cgate/bias_model.json"
+  grep -E "^ +[0-9]+ +[0-9]+ " "$DATA/logs/calibrate.log" | sed 's/^/    span: k n bx by |b| agree |b|/k alpha /' || true
+fi
+if [ "${CALIB:-1}" = "1" ] && [ -f "$DATA/pairs_g_cgate/bias_model.json" ]; then SOLVE_SUB=pairs_g_cgate; VAL_SUB=pairs_g_lr_val_cal; fi
+run solve "$PY" -I scripts/run_pose.py solve --data "$DATA" --start 1 --end "$N" --ks "$KS" --sub "$SOLVE_SUB" --pairs-subdir pairs_mc --solver rot --show 6
+cp "$DATA/$SOLVE_SUB/poses.npz" "$DATA/pairs_g_lr/poses.npz"
 grep -E "^  k=|角度残差|→" "$DATA/logs/solve.log" | sed 's/^/    /' || true
-if [ -n "$VALKS" ] && [ -d "$DATA/pairs_g_lr_val" ]; then
-  run validate "$PY" -I scripts/diag_pose_val.py "$DATA" pairs_g_lr_val "$DATA/pairs_g_lr/poses.npz" --min-ncc=0.4
+if [ -n "$VALKS" ] && [ -d "$DATA/$VAL_SUB" ]; then
+  run validate "$PY" -I scripts/diag_pose_val.py "$DATA" "$VAL_SUB" "$DATA/$SOLVE_SUB/poses.npz" --min-ncc=0.4
   grep -E "k=|k =" "$DATA/logs/validate.log" | tail -4 | sed 's/^/    held-out /' || true
 fi
 

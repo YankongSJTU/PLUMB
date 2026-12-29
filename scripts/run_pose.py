@@ -209,6 +209,8 @@ def cmd_solve(a):
     P, res, w = PG.solve_poses(secs, edges, ref, huber=a.huber, method=a.solver)
     print(f"求解[{a.solver}] {time.time()-t0:.1f}s, 连通 {len(P)}/{len(secs)} 片; 预筛剔除 {PG.LAST_SCREEN['dropped']} 条边, "
           f"为孤立片放回 {len(PG.LAST_SCREEN['rescued'])} 条; 尺度离谱归一的片: {PG.LAST_SCREEN['scale_fixed']}", flush=True)
+    if PG.LAST_SCREEN.get("trans_w"):
+        print("平移边权重 (跨度:权重): " + " ".join(f"{k}:{v:g}" for k, v in PG.LAST_SCREEN["trans_w"].items()), flush=True)
     if "angle_res" in PG.LAST_SCREEN:
         ar = np.array(list(PG.LAST_SCREEN["angle_res"].values()))
         print(f"角度残差: 中位 {np.median(np.abs(ar)):.2f}° p90 {np.percentile(np.abs(ar), 90):.2f}°; "
@@ -227,8 +229,10 @@ def cmd_solve(a):
     out = Path(a.data) / a.sub
     out.mkdir(exist_ok=True)
     ss = np.array([r[0] for r in rows])
-    np.savez(str(out / "poses.npz"), secs=ss, P=np.array([P[s] for s in ss]), ref=ref)
-    with open(out / "edges_summary.csv", "w", encoding="utf-8-sig") as f:
+    # --poses-name: 同一批边可以解出多个变体 (如 VREG_TRANS_W 不同) 互不覆盖; 默认仍是 poses.npz
+    sfx = "" if a.poses_name == "poses" else "_" + a.poses_name
+    np.savez(str(out / f"poses{sfx}.npz"), secs=ss, P=np.array([P[s] for s in ss]), ref=ref)
+    with open(out / f"edges_summary{sfx}.csv", "w", encoding="utf-8-sig") as f:
         f.write("i,j,k,ncc,overlap,residual_px,weight\n")
         for (i, j) in sorted(res):
             e = lr.get((i, j))
@@ -236,14 +240,16 @@ def cmd_solve(a):
                     f"{res[(i,j)]:.2f},{w[(i,j)]:.3f}\n")
     d = np.array([[r[3], r[4], r[5]] for r in rows])
     ok = np.isfinite(d[:, 0])
-    print(f"漂移 (位姿图 − 链, {ok.sum()} 片): Δrot 端点 {d[ok,0][0]:+.1f}° / {d[ok,0][-1]:+.1f}°, "
-          f"|Δrot| 最大 {np.nanmax(np.abs(d[:,0])):.1f}° | Δscale 范围 [{np.nanmin(d[:,1]):+.3f}, {np.nanmax(d[:,1]):+.3f}] | "
-          f"中心位移 最大 {np.nanmax(d[:,2]):.0f}px")
+    if ok.any():
+        print(f"漂移 (位姿图 − 链, {ok.sum()} 片): Δrot 端点 {d[ok,0][0]:+.1f}° / {d[ok,0][-1]:+.1f}°, "
+              f"|Δrot| 最大 {np.nanmax(np.abs(d[:,0])):.1f}° | Δscale 范围 [{np.nanmin(d[:,1]):+.3f}, {np.nanmax(d[:,1]):+.3f}] | "
+              f"中心位移 最大 {np.nanmax(d[:,2]):.0f}px")
     print("每 20 片 (sec, rot, scale, Δrot, Δscale, Δc):")
     for r in rows[::20] + [rows[-1]]:
         print("  " + " ".join(f"{x:+8.2f}" if isinstance(x, float) else f"{x:4d}" for x in r))
-    json.dump({"ref": ref, "n_edges": len(edges), "n_pose": len(P)}, open(out / "poses_meta.json", "w"))
-    print(f"→ {out / 'poses.npz'}", flush=True)
+    json.dump({"ref": ref, "n_edges": len(edges), "n_pose": len(P), "trans_w": os.environ.get("VREG_TRANS_W", "")},
+              open(out / f"poses_meta{sfx}.json", "w"))
+    print(f"→ {out / f'poses{sfx}.npz'}", flush=True)
 
 
 def main():
@@ -260,6 +266,7 @@ def main():
     ap.add_argument("--step", type=int, default=1, help="起点片号步长 (验证边抽样时用 3-4)")
     ap.add_argument("--pairs-subdir", default="pairs", help="片对子目录 (与 run_pairs 一致)")
     ap.add_argument("--sub", default=None, help="边/位姿图输出子目录 (默认 <pairs_subdir>_lr; 留出跨度验证时用别名)")
+    ap.add_argument("--poses-name", default="poses", help="solve 输出文件名 (不含 .npz); 变体实验用, 如 poses_k1")
     ap.add_argument("--single", action="store_true", help=argparse.SUPPRESS)
     ap.add_argument("--i", type=int, help=argparse.SUPPRESS)
     ap.add_argument("--k", type=int, help=argparse.SUPPRESS)

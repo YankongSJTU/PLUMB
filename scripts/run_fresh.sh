@@ -36,13 +36,27 @@ if [ "$n_val" -lt $((n_exp_val / 2)) ]; then
       --pairs-subdir pairs_mc --workers $W --threads 1 --python-cmd "$PYC" > $LOG/edges_g_val.log 2>&1
   echo "val edges done $(date): $(ls $D/pairs_g_lr_val | grep -c edge_)"
 fi
-$PY scripts/run_pose.py solve --data $D --start 1 --end $N --ks $KS --sub pairs_g_lr --pairs-subdir pairs_mc --solver rot --show 12 \
+# 长程边平移的跨度系统偏差校准 (2026-12-28): 边−链 偏移向量按跨度取二维中位数 b_k, 同向占比 ≥75% 的跨度整段扣除 (gate),
+# 否则不动 (前列腺 k≥8 触发 → landmark ATRE 1119→435 µm; 脑/胰/合成栈同向占比 0.5–0.65 不触发, 按构造无影响).
+# 留出验证边用同一偏差模型校准 (同一估计器, 偏差相同). 校准后的解仍写到 pairs_g_lr/poses.npz (下游自动识别). CALIB=0 关闭.
+CALIB=${CALIB:-1}
+if [ "$CALIB" = "1" ]; then
+  $PY scripts/calibrate_edges.py $D --sub pairs_g_lr --out pairs_g_cgate --alpha gate --pairs-subdir pairs_mc > $LOG/calib.log 2>&1
+  $PY scripts/calibrate_edges.py $D --sub pairs_g_lr_val --out pairs_g_lr_val_cal --apply-model $D/pairs_g_cgate/bias_model.json >> $LOG/calib.log 2>&1
+  cat $LOG/calib.log
+fi
+SOLVE_SUB=$([ "$CALIB" = "1" ] && echo pairs_g_cgate || echo pairs_g_lr)
+$PY scripts/run_pose.py solve --data $D --start 1 --end $N --ks $KS --sub $SOLVE_SUB --pairs-subdir pairs_mc --solver rot --show 12 \
     > $LOG/solve_g.log 2>&1
+cp $D/$SOLVE_SUB/poses.npz $D/pairs_g_lr/poses.npz
+cp $D/$SOLVE_SUB/edges_summary.csv $D/pairs_g_lr/edges_summary.csv 2>/dev/null
+cp $D/$SOLVE_SUB/poses_meta.json $D/pairs_g_lr/poses_meta.json 2>/dev/null
 echo "solve done $(date)"
-$PY scripts/diag_pose_val.py $D pairs_g_lr_val $D/pairs_g_lr/poses.npz --min-ncc=0.4 > $LOG/val_g.log 2>&1
+VAL_SUB=$([ "$CALIB" = "1" ] && echo pairs_g_lr_val_cal || echo pairs_g_lr_val)
+$PY scripts/diag_pose_val.py $D $VAL_SUB $D/$SOLVE_SUB/poses.npz --min-ncc=0.4 > $LOG/val_g.log 2>&1
 cat $LOG/val_g.log
 [ -f $D/stack_gw/stats.json ] || \
-$PY scripts/run_refine.py --data $D --start 1 --end $N --init affine --passes 2 --out-subdir stack_gw --pairs-subdir pairs_g \
+$PY scripts/run_refine.py --data $D --start 1 --end $N --init affine --passes 2 --out-subdir stack_gw --pairs-subdir pairs_mc \
     --workers $W --threads 1 --python-cmd "$PYC" > $LOG/refine.log 2>&1
 echo "groupwise done $(date)"
 grep "\[pass" $LOG/refine.log

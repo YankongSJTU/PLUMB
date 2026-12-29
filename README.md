@@ -2,7 +2,7 @@
 
 **P**ose-graph registration with **L**ong-range edges, **U**nlimited-angle search and **M**ulti-section groupwise **B**-spline refinement.
 
-PLUMB registers large serial histology stacks — hundreds of H&E sections placed on slides at arbitrary rotations, with tears, fragments and the occasional blank section — without the drift of sequential pipelines. Every pairwise transform is estimated over the full 360° rotation range with no chain initialization, edges between distant sections close loops, inconsistent edges are screened by triangle consistency, and all poses are solved jointly in a rotation-first pose graph. Each section is then refined groupwise against the average of its neighbours by a diffeomorphic deformation estimated at native resolution on the GPU, applied to the original image exactly once.
+PLUMB registers large serial histology stacks — hundreds of H&E sections placed on slides at arbitrary rotations, with tears, fragments and the occasional blank section — by a jointly solved pose graph instead of a sequential chain, whose drift accumulates over hundreds of sections. Every pairwise transform is estimated over the full 360° rotation range with no chain initialization, edges between distant sections close loops, inconsistent edges are screened by triangle consistency, a span-wise translation bias of the long-range edges is estimated against the adjacent chain and removed where it is consistent, and all poses are solved jointly in a rotation-first pose graph. Each section is then refined groupwise against the average of its neighbours by a diffeomorphic deformation estimated at native resolution on the GPU, applied to the original image exactly once.
 
 <p align="center"><img src="docs/architecture.png" alt="PLUMB architecture: serial sections -> 360° global edges -> rotation-first pose graph -> groupwise diffeomorphic refinement -> aligned 3D volume" width="100%"></p>
 
@@ -39,7 +39,7 @@ Section preparation helpers for common sources: `scripts/server_prep_pancreas.py
 |---|---|---|
 | 1. Pairwise registration | rotation candidates from tissue overlap and blurred NCC over 360°, multi-candidate refinement by NCC sweep + mutual information | `scripts/run_pairs.py` |
 | 2. Long-range edges | the same search for sections 2–32 apart, independent of any chain; triangle-consistency screening | `scripts/run_pose.py edges` |
-| 3. Rotation-first pose graph | rotations from cycle residuals under an annealed Cauchy loss, then scale and translation; held-out edges for validation | `scripts/run_pose.py solve`, `scripts/diag_pose_val.py` |
+| 3. Rotation-first pose graph | span-wise translation-bias check of the long-range edges (the median offset between each span's edges and the adjacent chain is subtracted when the edges of that span agree in direction); rotations from cycle residuals under an annealed Cauchy loss, then scale and translation; held-out edges for validation | `scripts/calibrate_edges.py`, `scripts/run_pose.py solve`, `scripts/diag_pose_val.py` |
 | 4. Groupwise refinement | Mattes-MI B-spline at 1536 px (CPU) | `scripts/run_refine.py` |
 | 5. Native-resolution refinement | B-spline stationary-velocity-field increments with scaling-and-squaring, fold-free acceptance, on the GPU | `scripts/run_refine_gpu.py` |
 | 6. Export | all increments composed in the coordinate domain, one resampling of the original image | `scripts/export_stack.py`, `scripts/export_hr_local.py`, `scripts/export_3d_deliverables.py` |
@@ -107,4 +107,4 @@ The demo sections come from the supplementary data of Kartasalo et al., *Compara
 
 Released under the MIT license (see `LICENSE`).
 
-If you use PLUMB, please cite: *PLUMB: Drift-Free Registration of Large Serial Histology Stacks by 360° Global Pose Graphs and Groupwise Diffeomorphic Refinement* (manuscript under review), and Kartasalo et al. 2018 for the benchmark data.
+If you use PLUMB, please cite: *PLUMB: Drift-Resistant Registration of Large Serial Histology Stacks by 360° Global Pose Graphs and Groupwise Diffeomorphic Refinement* (manuscript under review), and Kartasalo et al. 2018 for the benchmark data.

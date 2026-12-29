@@ -432,9 +432,52 @@ def refine_angles_discrete(nodes, keys, edges, ref, th, tol=10.0, delta=10.0, ro
     return th
 
 
+def parse_trans_w(spec=None):
+    """平移求解里每条边按跨度的权重 → callable k→w. 旋转/尺度不受影响 (它们由长程闭环锁死; 长程边的平移
+    跟的是模糊后的整体明暗分布, 相对局部结构可能有系统偏差 —— 现在由 scripts/calibrate_edges.py 校准,
+    这个权重只作对照实验用: 纯短边平移在脑/胰上会漂). spec (默认读环境变量 VREG_TRANS_W, 空 = 全 1 即原行为):
+      "k1" 只有相邻边; "k12" k ≤ 2; "invk" 1/k; 或逗号规则 "2:0.5,ge4:0.1,default:0" (default 先应用).
+    """
+    import os
+    spec = (os.environ.get("VREG_TRANS_W", "") if spec is None else spec).strip()
+    if not spec:
+        return lambda k: 1.0
+    if spec == "k1":
+        spec = "1:1,default:0"
+    elif spec == "k12":
+        spec = "1:1,2:1,default:0"
+    elif spec == "invk":
+        spec = "inv"
+    rules = []
+    default = 1.0
+    for tok in spec.split(","):
+        tok = tok.strip()
+        if tok == "inv":
+            rules.append(("inv", None, None))
+        elif tok.startswith("ge"):
+            rules.append(("ge", int(tok[2:].split(":")[0]), float(tok.split(":")[1])))
+        elif tok.startswith("default:"):
+            default = float(tok.split(":")[1])
+        else:
+            k, w = tok.split(":")
+            rules.append(("eq", int(k), float(w)))
+
+    def fw(k):
+        w = default
+        for typ, kk, ww in rules:
+            if typ == "inv":
+                w = 1.0 / max(k, 1)
+            elif typ == "ge" and k >= kk:
+                w = ww
+            elif typ == "eq" and k == kk:
+                w = ww
+        return w
+    return fw
+
+
 def solve_poses(secs, edges, ref, iters=20, huber=10.0, rings=((350.0, 6), (600.0, 6)), loss="cauchy",
                 w_norm=1e4, prescreen=False, w_prior=1e-5, method="rot", dth_out=45.0,
-                dth_sched=((180.0, 90.0, 45.0, 20.0), (10.0, 5.0, 2.5)), c=(768.0, 768.0)):
+                dth_sched=((180.0, 90.0, 45.0, 20.0), (10.0, 5.0, 2.5)), c=(768.0, 768.0), trans_w=None):
     """解所有片的绝对相似变换 P_s (ref 帧 → 片 s 帧, 2x3). edges: {(i,j): (M_ij 2x3, weight)}.
     返回 ({sec: P_s}, {(i,j): 平均残差 px}, {(i,j): 最终权重}).
 
@@ -447,6 +490,7 @@ def solve_poses(secs, edges, ref, iters=20, huber=10.0, rings=((350.0, 6), (600.
          (旋转错的边平移也没意义). 弱先验 (w_prior=1e-5, 只防奇异): 每片的画布中心在 ref 帧仍是画布中心
          (各片原始图都已质心居中; 这个先验对角度不变, 不会像平移先验那样把弱约束段带偏. 不能取大: 先验与
          被救回的弱边 (1e-3) 同量级时会正反馈 —— 先验把片拉离弱边 → 弱边残差变大 → cauchy 权重跌 → 先验赢).
+      trans_w (默认读 VREG_TRANS_W, 见 parse_trans_w): 平移阶段每条边再乘一个按跨度的权重 (对照实验用).
     method="lin": 旧的全线性 (a,b) 求解器 (_solve_lin), 留作对照.
     prescreen 只对 "lin" 生效: 旋转优先的求解器靠 IRLS 剔离群边, brainB 上三角形预筛会把 45% 的边剔掉
     (坏边多时几乎每个三角形都不一致, 好边也被连坐). 参考片 P_ref = I; 只解与 ref 连通的片."""
@@ -511,9 +555,11 @@ def solve_poses(secs, edges, ref, iters=20, huber=10.0, rings=((350.0, 6), (600.
     A = sp.csr_matrix((vals, (rows, cols)), shape=(r, 2 * len(nodes)))
     b0 = np.array(rhs0)
     Ap = sp.csr_matrix((pv, (pr, pc)), shape=(rr, 2 * len(nodes)))
+    tw = trans_w if trans_w is not None else parse_trans_w()
+    LAST_SCREEN["trans_w"] = {k: tw(k) for k in sorted(set(b - a for a, b in use))}
     row_w = np.ones(r)
     for k, rws in zip(use, lin):
-        row_w[rws] = edges[k][1]
+        row_w[rws] = edges[k][1] * tw(k[1] - k[0])
     w = {k: 1.0 for k in use}
     t = None
     for _ in range(iters):
