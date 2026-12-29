@@ -19,7 +19,9 @@
 #   3 held-out edges (6/12/24 apart), span-wise translation-bias check of the long-range
 #     edges (scripts/calibrate_edges.py), rotation-first pose graph + validation      -> <dir>/pairs_g_lr/poses.npz
 #   4 groupwise refinement: two passes, Mattes-MI B-spline at 1536 px (CPU)           -> <dir>/stack_gw/
-#   5 (optional) native-resolution groupwise GPU refinement                          -> <dir>/stack_hr/
+#   5 (optional, --gpu) native-resolution GPU refinement: 64/48/24 px, then the
+#     fine-grid 48/24/16 px block (PLUMB's final stage; vessel weighting is an
+#     option in scripts/run_hires_vsal.sh)                                            -> <dir>/stack_hr_fine/
 #   6 export of the aligned stack (single resampling)                                -> <dir>/export_<size>/
 #   7 (if <dir>/lm_1/ exists) landmark error of the public benchmark                  -> printed on screen
 set -euo pipefail
@@ -125,7 +127,11 @@ if [ "$GPU" = 1 ]; then
     log "5/7 native-resolution GPU refinement (two rounds, B-spline stationary velocity field)"
     run refine_gpu "$PY" -I scripts/run_refine_gpu.py --data "$DATA" --start 1 --end "$N" --init grids --init-grids "$GRIDS" --passes 2 --out-subdir stack_hr --io-workers "$W"
   fi
-  GRIDS="$DATA/stack_hr/grids"
+  if [ ! -d "$DATA/stack_hr_fine/grids" ]; then
+    log "5/7 fine-grid GPU block (control spacing 48 -> 24 -> 16 px, two rounds, plain local NCC: PLUMB's final stage)"
+    run refine_gpu_fine "$PY" -I scripts/run_refine_gpu.py --data "$DATA" --start 1 --end "$N" --init grids --init-grids "$DATA/stack_hr/grids" --passes 2         --stages "1:48:45:35:0.6,1:24:50:19+39:0.45,1:16:50:15+31:0.35" --reg-bend 0.30 --reg-grad 0.05 --reg-disp 0.002 --reg-jac 2.0 --reg-mask 0.0         --vessel-weight 0.0 --out-subdir stack_hr_fine --io-workers "$W"
+  fi
+  GRIDS="$DATA/stack_hr_fine/grids"
 else
   log "5/7 GPU stage skipped (use --gpu to enable)"
 fi

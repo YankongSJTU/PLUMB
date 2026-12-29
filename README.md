@@ -44,7 +44,7 @@ Section preparation helpers for common sources: `scripts/server_prep_pancreas.py
 | 5. Native-resolution refinement | B-spline stationary-velocity-field increments with scaling-and-squaring, fold-free acceptance, on the GPU | `scripts/run_refine_gpu.py` |
 | 6. Export | all increments composed in the coordinate domain, one resampling of the original image | `scripts/export_stack.py`, `scripts/export_hr_local.py`, `scripts/export_3d_deliverables.py` |
 
-For large stacks on a cluster, `scripts/run_fresh.sh <dir> <N>` runs stages 1–4 and the export with per-stage logs, `scripts/run_hires_gpu.sh` / `scripts/run_hires_vsal.sh` the GPU stage (optionally with the vessel-weighted final block and the 3D vessel-continuity evaluation), and `slurm/vreg_job.sh` wraps any command as a Slurm job (`sbatch --cpus-per-task=32 slurm/vreg_job.sh bash scripts/run_fresh.sh data/stack 392`; add `--partition=gpu --gres=gpu:2` for the GPU stage). Per-pair work runs in one-shot subprocesses: on a many-core machine use `--workers <cores> --threads 1`.
+For large stacks on a cluster, `scripts/run_fresh.sh <dir> <N>` runs stages 1–4 and the export with per-stage logs, `scripts/run_hires_gpu.sh` the 64/48/24-px GPU block, `scripts/run_hires_fine.sh` the fine-grid 48/24/16-px block that is PLUMB's final stage, and `scripts/run_hires_vsal.sh` the optional vessel-weighted variant of that block with the 3D vessel-continuity evaluation, and `slurm/vreg_job.sh` wraps any command as a Slurm job (`sbatch --cpus-per-task=32 slurm/vreg_job.sh bash scripts/run_fresh.sh data/stack 392`; add `--partition=gpu --gres=gpu:2` for the GPU stage). Per-pair work runs in one-shot subprocesses: on a many-core machine use `--workers <cores> --threads 1`.
 
 ## Evaluation and baselines
 

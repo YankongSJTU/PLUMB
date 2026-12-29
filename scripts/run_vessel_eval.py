@@ -13,9 +13,10 @@
   - vessel_3d_compare.png: XY/XZ/YZ 三视图 3D 血管树对比图 (pose vs stack_gw vs stack_hr)
 
 用法:
-  python scripts/run_vessel_eval.py --data brainA --out vessel_eval/brainA --workers 32
-  python scripts/run_vessel_eval.py --data brainB/sections_v5 --out vessel_eval/brainB --blank-frag --workers 32
+  python -I run_vessel_eval.py --data brainA --out vessel_eval/brainA --workers 32
+  python -I run_vessel_eval.py --data brainB/sections_v5 --out vessel_eval/brainB --blank-frag --workers 32
 """
+import os
 import sys
 import json
 import time
@@ -189,9 +190,11 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
 
     # 以 export_hr_2048 中的切片集合为准 (天然跳过空白片, 保证各阶段严格同集合)
-    hr_dir = data / "export_hr_2048"
-    gw_dir = data / "export_2048"
-    vsal_dir = data / "export_hr_vsal_2048"
+    # 环境变量可覆盖各阶段目录 (变体实验: 校准位姿的 gw/末级, 或纯 LNCC 末级): VREG_GW_DIR, VREG_HR_DIR, VREG_FINAL_DIR, VREG_FINAL_NAME
+    hr_dir = data / os.environ.get("VREG_HR_DIR", "export_hr_2048")
+    gw_dir = data / os.environ.get("VREG_GW_DIR", "export_2048")
+    vsal_dir = data / os.environ.get("VREG_FINAL_DIR", "export_hr_vsal_2048")
+    final_name = os.environ.get("VREG_FINAL_NAME", "hr_vsal")
     secs = sorted(int(p.stem.split("_")[1]) for p in hr_dir.glob("sec_[0-9][0-9][0-9][0-9].png"))
     if not secs:
         sys.exit(f"未在 {hr_dir} 找到导出切片")
@@ -215,7 +218,7 @@ def main():
         stages.append(("stack_gw", "export", str(gw_dir)))
     stages.append(("stack_hr", "export", str(hr_dir)))
     if vsal_dir.exists():
-        stages.append(("hr_vsal", "export", str(vsal_dir)))
+        stages.append((final_name, "export", str(vsal_dir)))
 
     all_metrics = {}
     all_tracks = {}
@@ -231,7 +234,7 @@ def main():
               f"sres={m['smooth_res_med_ge10']:.3f}px", flush=True)
 
     # 同数量 Top-K 最长轨迹横向抖动对比 (消除幸存者偏差)
-    cand_stages = [nm for nm in ("pose", "stack_gw", "stack_hr", "hr_vsal") if nm in all_tracks]
+    cand_stages = [nm for nm in ("pose", "stack_gw", "stack_hr", final_name) if nm in all_tracks]
     k_common = min(len([t for t in all_tracks[nm] if t.length >= 10]) for nm in cand_stages) if cand_stages else 0
     topk_cmp = {}
     if k_common >= 5:
