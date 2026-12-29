@@ -88,18 +88,21 @@ if [ -n "$VALKS" ] && [ "$(count "$DATA"/pairs_g_lr_val/edge_*.npz)" -lt 1 ]; th
 fi
 log "3/7 span-wise translation bias check of long-range edges, then rotation-first pose graph"
 # The candidate translation of a long-range edge is seeded by the tissue outline, so all edges of one span can share a
-# translation bias relative to the local content that adjacent sections track. Estimate it per span as the median offset
-# between the span's edges and the adjacent-chain composition and subtract it, but only when >= 75% of the edges of that
-# span agree in direction (on the prostate stacks spans >= 8, on the brain/pancreas stacks none). Held-out edges are
-# corrected with the same model. CALIB=0 disables.
+# translation bias relative to the local content that adjacent sections track. The adjacent chain is unbiased in the mean
+# but drifts (variance grows with distance); the long-range edges have bounded variance but may carry such a bias. So the
+# chain is used only to estimate the mean offset of each span (median of edge minus chain), and the offset is subtracted
+# from the span's edges only when the offsets of that span agree in direction (at least 75% of them within 90 degrees of
+# their median): a systematic bias of the estimator produces agreeing offsets, the chain's own drift does not. On the
+# public prostate stacks spans >= 8 and on the liver spans >= 16 pass, on the brain/pancreas stacks none (agreement
+# 0.50-0.70); any threshold between 0.70 and 0.83 gives the same decisions. Held-out edges are never corrected.
+# CALIB=0 disables the check.
 SOLVE_SUB=pairs_g_lr
 VAL_SUB=pairs_g_lr_val
 if [ "${CALIB:-1}" = "1" ] && [ ! -f "$DATA/pairs_g_cgate/bias_model.json" ]; then
-  run calibrate "$PY" -I scripts/calibrate_edges.py "$DATA" --sub pairs_g_lr --out pairs_g_cgate --alpha gate --pairs-subdir pairs_mc
-  [ -d "$DATA/pairs_g_lr_val" ] && run calibrate_val "$PY" -I scripts/calibrate_edges.py "$DATA" --sub pairs_g_lr_val --out pairs_g_lr_val_cal --apply-model "$DATA/pairs_g_cgate/bias_model.json"
-  grep -E "^ +[0-9]+ +[0-9]+ " "$DATA/logs/calibrate.log" | sed 's/^/    span: k n bx by |b| agree |b|/k alpha /' || true
+  run calibrate "$PY" -I scripts/calibrate_edges.py "$DATA" --sub pairs_g_lr --out pairs_g_cgate --alpha gate --thr 0.75 --pairs-subdir pairs_mc
+  grep -E "^ +[0-9]+ +[0-9]+ " "$DATA/logs/calibrate.log" | sed 's/^/    span: k n bx by |b| agree theory snr alpha /' || true
 fi
-if [ "${CALIB:-1}" = "1" ] && [ -f "$DATA/pairs_g_cgate/bias_model.json" ]; then SOLVE_SUB=pairs_g_cgate; VAL_SUB=pairs_g_lr_val_cal; fi
+if [ "${CALIB:-1}" = "1" ] && [ -f "$DATA/pairs_g_cgate/bias_model.json" ]; then SOLVE_SUB=pairs_g_cgate; fi
 run solve "$PY" -I scripts/run_pose.py solve --data "$DATA" --start 1 --end "$N" --ks "$KS" --sub "$SOLVE_SUB" --pairs-subdir pairs_mc --solver rot --show 6
 cp "$DATA/$SOLVE_SUB/poses.npz" "$DATA/pairs_g_lr/poses.npz"
 grep -E "^  k=|角度残差|→" "$DATA/logs/solve.log" | sed 's/^/    /' || true
