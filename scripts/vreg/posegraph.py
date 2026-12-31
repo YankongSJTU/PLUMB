@@ -492,14 +492,15 @@ def solve_poses(secs, edges, ref, iters=20, huber=10.0, rings=((350.0, 6), (600.
          被救回的弱边 (1e-3) 同量级时会正反馈 —— 先验把片拉离弱边 → 弱边残差变大 → cauchy 权重跌 → 先验赢).
       trans_w (默认读 VREG_TRANS_W, 见 parse_trans_w): 平移阶段每条边再乘一个按跨度的权重 (对照实验用).
     method="lin": 旧的全线性 (a,b) 求解器 (_solve_lin), 留作对照.
-    prescreen 只对 "lin" 生效: 旋转优先的求解器靠 IRLS 剔离群边, brainB 上三角形预筛会把 45% 的边剔掉
-    (坏边多时几乎每个三角形都不一致, 好边也被连坐). 参考片 P_ref = I; 只解与 ref 连通的片."""
+    prescreen (默认 False): 三角一致性预筛 (_prep_edges). 旋转优先的求解器靠 IRLS 剔离群边; brainB 上三角形预筛
+    会把 45% 的边剔掉 (坏边多时几乎每个三角形都不一致, 好边也被连坐), 所以默认不筛 —— 筛选对解的影响见
+    scripts/analysis/diag_screen_check.py. 参考片 P_ref = I; 只解与 ref 连通的片."""
     if method == "lin":
         return _solve_lin(secs, edges, ref, iters=iters, huber=huber, rings=rings, loss=loss,
                           w_norm=w_norm, prescreen=prescreen, w_prior=w_prior)
     import scipy.sparse as sp
     import scipy.sparse.linalg as spla
-    comp, drop, rescued, edges = _prep_edges(secs, edges, ref, prescreen=False)
+    comp, drop, rescued, edges = _prep_edges(secs, edges, ref, prescreen=prescreen)
     keys = [k for k in edges if k[0] in comp and k[1] in comp and k[0] != k[1] and k not in drop]
     global LAST_SCREEN
     LAST_SCREEN = {"dropped": len(drop), "rescued": rescued, "n_edges": len(edges), "scale_fixed": [],
